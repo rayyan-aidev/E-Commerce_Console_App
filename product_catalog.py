@@ -83,7 +83,5 @@ class Product:
             print("Product not found.")
 
 
-print("To go [B]ack.")
-
 command = input("Enter your command:\n1-View products\n2-")
 bread = Product("Bread", "001", 1.50, 100)

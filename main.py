@@ -1,0 +1,49 @@
+import login_system
+import json
+from datetime import datetime, timedelta
+if __name__ == "__main__":
+    login_successful, user_id, username = login_system.login_screen()
+    if login_successful:
+        user_profile_path = "E-Commerce_Console_App/user_profile.json"
+        today = datetime.now().date()
+        try:
+            with open(user_profile_path, "r") as file:
+                user_data = json.load(file)
+                if not user_data:
+                    print("No user profile found. Creating a new profile.")
+                    user_data = {"username": username, "login_time": today.strftime(
+                        "%Y-%m-%d"), "streak": 1}
+                last_login = datetime.strptime(
+                    user_data.get("login_time", ""), "%Y-%m-%d").date()
+                streak = user_data.get("streak", 1)
+        except (FileNotFoundError, json.JSONDecodeError, ValueError):
+            last_login = None
+            streak = 1
+
+        if last_login is not None:
+            if today == last_login:
+                print(f"Welcome back! Your current streak is {streak}.")
+            elif today == last_login + timedelta(days=1):
+                streak += 1
+                print(f"Streak increased! Your current streak is {streak}.")
+            else:
+                streak = 1
+                print("Streak reset. Welcome back! Your current streak is 1.")
+        else:
+            print("Welcome! Starting your streak.")
+
+        user_data = {
+            "username": username,
+            "login_time": today.strftime("%Y-%m-%d"),
+            "streak": streak
+        }
+
+        with open(user_profile_path, "w") as file:
+            json.dump(user_data, file, indent=4)
+
+        while True:
+            print("---E-Commerce Console App---")
+            break
+            if "U" in user_id:
+                command = input(
+                    "What do you want to view:\n1-Product Catalog\n2-Cart\n3-User Profile\n4-Exit\n").strip()

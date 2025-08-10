@@ -310,19 +310,16 @@ def login_screen():
                     content = {}
                 typed_username = input("Enter your username: ").strip()
                 for user in content:
-                    if typed_username in content[user]["Username"]:
+                    if typed_username == content[user]["Username"]:
                         password_choice = input(
                             "1-Random password\n2-Type in password\n ").strip()
                         password = None
                         while password is None:
                             password = password_make(password_choice)
                             password = password_strength_check(password)
-                        while password is None:
-                            password = password_make(password_choice)
-                            password = password_strength_check(password)
                         hashed_password = hash_password(password)
-                        content[id] = {"Username": username,
-                                       "Password": hashed_password}
+                        content[user] = {"Username": typed_username,
+                                         "Password": hashed_password}
                         with open(file_path, "w") as f:
                             json.dump(content, f, indent=2, sort_keys=True)
                         print("Password updated successfully.")

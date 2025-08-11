@@ -279,7 +279,7 @@ def login_screen():
                             typed_password += ch.decode()
                             print("*", end="", flush=True)
                     for user in content:
-                        if typed_username in content[user]["Username"]:
+                        if typed_username == content[user]["Username"]:
                             id = user
                             typed_username = content[user]["Username"]
                             password = content[user]["Password"]

@@ -1,5 +1,6 @@
 import product_catalog
 import login_system
+import user_profile
 import json
 from datetime import datetime, timedelta
 if __name__ == "__main__":
@@ -56,9 +57,29 @@ if __name__ == "__main__":
                     "What do you want to view:\n1-Product Catalog\n2-Cart\n3-User Profile\n4-Exit\n").strip()
                 if command == "1":
                     product_catalog.product_catalog()
+                elif command == "2":
+                    pass
+                elif command == "3":
+                    user_profile.user_profile()
+                elif command == "4":
+                    break
+                else:
+                    print("Please enter a valid command.")
 
             elif user_data["ID"].startswith("A"):
                 command = input(
                     "What do you want to manage:\n1-Product Catalog\n2-Cart\n3-Order history\n4-User Profile\n5-Exit\n").strip()
                 if command == "1":
                     product_catalog.product_catalog()
+                elif command == "2":
+                    pass
+                elif command == "3":
+                    pass
+                elif command == "4":
+                    user_profile.user_profile()
+                elif command == "5":
+                    break
+                else:
+                    print("Please enter a valid command.")
+        else:
+            print("You have exited the E-Commerce Console App.")

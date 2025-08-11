@@ -51,11 +51,12 @@ if __name__ == "__main__":
 
         while True:
             print("---E-Commerce Console App---")
-            if "U" in user_data["ID"]:
+            if user_data["ID"].startswith("U"):
                 command = input(
                     "What do you want to view:\n1-Product Catalog\n2-Cart\n3-User Profile\n4-Exit\n").strip()
                 if command == "1":
                     product_catalog.product_catalog()
+
             elif user_data["ID"].startswith("A"):
                 command = input(
                     "What do you want to manage:\n1-Product Catalog\n2-Cart\n3-Order history\n4-User Profile\n5-Exit\n").strip()

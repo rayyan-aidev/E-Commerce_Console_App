@@ -6,7 +6,6 @@ def login_screen():
     import bcrypt
     from dotenv import load_dotenv
     import msvcrt
-    import hashlib
     print("This is the login window.")
 
     def password_make(password_choice):

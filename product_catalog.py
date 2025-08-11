@@ -7,20 +7,23 @@ def product_catalog():
 
     with open(user_profile_path, "r") as file:
         user_data = json.load(file)
-    cart_file_path = f"E-Commerce_Console_App/Carts/{user_data['ID']}cart.json"
+    cart_file_path = f"E-Commerce_Console_App/Carts/{user_data['ID']}_Cart/cart_contents.json"
+    cart_total_file_path = f"E-Commerce_Console_App/Carts/{user_data['ID']}_Cart/cart_total.json"
 
     class Product:
-        def __init__(self, name, id, price, quantity):
+        def __init__(self, name, id, price, quantity, taxable):
             self.name = name
             self.id = id
             self.price = price
             self.quantity = quantity
+            self.taxable = taxable
 
         def add_product(self):
             product_data = {
                 "id": self.id,
                 "price": self.price,
-                "quantity": self.quantity
+                "quantity": self.quantity,
+                "Taxable": self.taxable
             }
             try:
                 with open(file_path, "r") as file:
@@ -49,6 +52,7 @@ def product_catalog():
                     print(f"ID: {product['id']}")
                     print(f"Price: {product['price']}")
                     print(f"Quantity: {product['quantity']}")
+                    print(f"Taxable: {product['Taxable']}")
                 else:
                     print("Product not found.")
             elif view_command == "2":
@@ -58,6 +62,7 @@ def product_catalog():
                     print(f"ID: {product['id']}")
                     print(f"Price: {product['price']}")
                     print(f"Quantity: {product['quantity']}")
+                    print(f"Taxable: {product['Taxable']}")
                     print("--------------------")
                     time.sleep(0.5)
             else:
@@ -119,6 +124,9 @@ def product_catalog():
             elif command == "2":
                 if not os.path.exists("E-Commerce_Console_App/Carts"):
                     os.makedirs("E-Commerce_Console_App/Carts")
+                if not os.path.exists(f"E-Commerce_Console_App/Carts/{user_data['ID']}_Cart"):
+                    os.makedirs(
+                        f"E-Commerce_Console_App/Carts/{user_data['ID']}_Cart")
                 product_name = input(
                     "Enter the product name to add to cart: ").strip().title()
                 product_quantity = int(input("Enter the quantity:").strip())
@@ -133,14 +141,30 @@ def product_catalog():
                             cart_contents = json.load(cart_file)
                     except (FileNotFoundError, json.JSONDecodeError):
                         cart_contents = {}
+                    try:
+                        with open(cart_total_file_path, "r") as cart_file:
+                            cart_total = json.load(cart_file)
+                    except (FileNotFoundError, json.JSONDecodeError):
+                        cart_total = {}
 
                     cart_contents[product_name] = {
-                        "Product_ID": product_catalog[product_name]["id"], "Quantity": product_quantity, "Price": (product_catalog[product_name]["price"] * product_quantity)
+                        "Product_ID": product_catalog[product_name]["id"], "Quantity": product_quantity, "Price": (product_catalog[product_name]["price"] * product_quantity), "Taxable": product_catalog[product_name]["Taxable"]
                     }
+                    cart_total = {"Product Prices": sum(
+                        item["Price"] for item in cart_contents.values())}
+                    cart_total.update({"Tax": cart_total["Product Prices"] *
+                                       0.05 if product_catalog[product_name]["Taxable"] == "True" else 0})
+                    cart_total.update(
+                        {"Total": cart_total["Product Prices"] + cart_total["Tax"]})
 
                     with open(cart_file_path, "w") as cart_file:
                         json.dump(cart_contents, cart_file,
                                   indent=4, sort_keys=True)
+
+                    with open(cart_total_file_path, "w") as cart_total_file:
+                        json.dump(cart_total, cart_total_file,
+                                  indent=4, sort_keys=True)
+
                     print(f"Product '{product_name}' added to cart.")
                 else:
                     print("Product not found.")
@@ -155,17 +179,22 @@ def product_catalog():
 
             if command == "1":
                 product_names = input(
-                    "Enter product names(comma-separated): ").strip().split(",")
+                    "Enter product names(comma-separated): ").strip().replace(" ", "").split(",")
                 product_ids = input(
-                    "Enter product ID(comma-separated): ").strip().split(",")
+                    "Enter product ID(comma-separated): ").strip().replace(" ", "").split(",")
                 prices = input(
-                    "Enter product prices(comma-separated): ").strip().split(",")
+                    "Enter product prices(comma-separated): ").strip().replace(" ", "").split(",")
                 quantities = input(
-                    "Enter product quantities(comma-separated): ").strip().split(",")
+                    "Enter product quantities(comma-separated): ").strip().replace(" ", "").split(",")
+                taxable_list = []
+                for product_name in product_names:
+                    taxable = "False" if product_name.title() == "Bread" or product_name.title() == "Water" or product_name.title() == "Milk" or product_name.title(
+                    ) == "Eggs" or product_name.title() == "Flour" or product_name.title() == "Rice" or product_name.title() == "Salt" else "True"
+                    taxable_list.append(taxable)
 
-                for name, id, price, quantity in zip(product_names, product_ids, prices, quantities):
+                for name, id, price, quantity, taxable in zip(product_names, product_ids, prices, quantities, taxable_list):
                     new_product = Product(name.strip().title(), id.strip(), float(
-                        price.strip()), int(quantity.strip()))
+                        price.strip()), int(quantity.strip()), taxable)
                     new_product.add_product()
                     print(
                         f"Product '{name.strip().title()}' added successfully.")

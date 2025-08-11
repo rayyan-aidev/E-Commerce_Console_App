@@ -1,6 +1,7 @@
 import product_catalog
 import login_system
 import user_profile
+import cart
 import json
 from datetime import datetime, timedelta
 if __name__ == "__main__":
@@ -58,7 +59,7 @@ if __name__ == "__main__":
                 if command == "1":
                     product_catalog.product_catalog()
                 elif command == "2":
-                    pass
+                    cart.cart()
                 elif command == "3":
                     user_profile.user_profile()
                 elif command == "4":
@@ -72,7 +73,7 @@ if __name__ == "__main__":
                 if command == "1":
                     product_catalog.product_catalog()
                 elif command == "2":
-                    pass
+                    cart.cart()
                 elif command == "3":
                     pass
                 elif command == "4":
@@ -81,5 +82,4 @@ if __name__ == "__main__":
                     break
                 else:
                     print("Please enter a valid command.")
-        else:
-            print("You have exited the E-Commerce Console App.")
+        print("You have exited the E-Commerce Console App.")

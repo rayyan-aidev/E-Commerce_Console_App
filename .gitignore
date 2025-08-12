@@ -3,3 +3,5 @@
 *.json
 *.csv
 __pycache__
+*.txt
+!requirements.txt

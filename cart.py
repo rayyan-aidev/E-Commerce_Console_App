@@ -2,6 +2,7 @@ def cart():
     import json
     import os
     import time
+    import checkout
 
     user_profile_path = "E-Commerce_Console_App/user_profile.json"
     with open(user_profile_path, "r") as file:
@@ -43,10 +44,14 @@ def cart():
                 cart_contents[product_name] = {
                     "Product_ID": product_catalog[product_name]["id"], "Quantity": product_quantity, "Price": (product_catalog[product_name]["price"] * product_quantity), "Taxable": product_catalog[product_name]["Taxable"]
                 }
-                cart_total = {"Product Prices": sum(
-                    item["Price"] for item in cart_contents.values())}
-                cart_total.update({"Tax": cart_total["Product Prices"] *
-                                   0.05 if product_catalog[product_name]["Taxable"] == "True" else 0})
+                cart_total["Product Prices"] = sum(
+                    item["Price"] for item in cart_contents.values())
+                if cart_total:
+                    tax = float(cart_total.get("Tax", 0))
+                else:
+                    tax = 0
+                cart_total.update({"Tax": tax + (cart_total["Product Prices"] *
+                                   0.05 if product_catalog[product_name]["Taxable"] == "True" else 0)})
                 cart_total.update(
                     {"Total": cart_total["Product Prices"] + cart_total["Tax"]})
 
@@ -81,6 +86,25 @@ def cart():
                     with open(cart_file_path, "w") as file:
                         json.dump(cart_contents, file,
                                   indent=4, sort_keys=True)
+                    try:
+                        with open(cart_total_file_path, "r") as cart_total_file:
+                            cart_total = json.load(cart_total_file)
+                    except (FileNotFoundError, json.JSONDecodeError):
+                        cart_total = {}
+                    cart_total["Product Prices"] = sum(
+                        item["Price"] for item in cart_contents.values())
+                    if cart_total:
+                        tax = float(cart_total.get("Tax", 0))
+                    else:
+                        tax = 0
+                    for name in cart_contents.keys():
+                        cart_total.update({"Tax": tax + (cart_total["Product Prices"] *
+                                                         0.05 if product_catalog[name]["Taxable"] == "True" else 0)})
+                    cart_total.update(
+                        {"Total": cart_total["Product Prices"] + cart_total["Tax"]})
+                    with open(cart_total_file_path, "w") as cart_total_file:
+                        json.dump(cart_total, cart_total_file,
+                                  indent=4, sort_keys=True)
                     print(f"Product '{product_name}' removed from your cart.")
                 else:
                     print("Product not found in your cart.")
@@ -111,6 +135,8 @@ def cart():
                     print("Your cart has been cleared.")
                 else:
                     print("Your cart is already empty.")
+            else:
+                print("Invalid command.")
         elif command == "3":
             if not os.path.exists(f"E-Commerce_Console_App/Carts/{user_data['ID']}_Cart"):
                 print("Cart doesnt exist.")
@@ -137,6 +163,7 @@ def cart():
                     print(f"ID: {details['Product_ID']}")
                     print(f"Price: {details['Price']}")
                     print(f"Quantity: {details['Quantity']}")
+                    print(f"Taxable: {details['Taxable']}")
                 else:
                     print("Product not found in your cart.")
             elif view_command == "2":
@@ -146,6 +173,7 @@ def cart():
                     print(f"ID: {details['Product_ID']}")
                     print(f"Price: {details['Price']}")
                     print(f"Quantity: {details['Quantity']}")
+                    print(f"Taxable: {details['Taxable']}")
                     print("-" * 10)
                     time.sleep(0.5)
             elif view_command == "3":
@@ -157,7 +185,7 @@ def cart():
                 print("invalid command.")
                 continue
         elif command == "4":
-            pass
+            checkout.checkout_system()
         elif command == "5":
             break
         else:

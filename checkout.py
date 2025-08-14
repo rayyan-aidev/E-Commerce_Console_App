@@ -38,7 +38,8 @@ def checkout_system():
         def wrapper(*args, **kwargs):
             global discount
             global discounted_total
-            discount = random.choice([10, 5, 20, 15, 50, 100, 30, 75])
+            discount = random.choice(
+                [0, 0, 0, 10, 10, 20, 20, 15, 15, 15, 50, 50, 100, 75])
             total = cart_total.get("Total", 0)
             discounted_total = total - (total * (discount/100))
             print(
@@ -122,9 +123,11 @@ def checkout_system():
                 if cash_received == total:
                     change = 0
                     print(f"Change: {change}")
+                    time.sleep(1)
                 else:
                     change = cash_received - total
                     print(f"Change: {change}")
+                    time.sleep(1)
                 print_receipt(total, "Cash", None, discount)
                 return True
             else:
@@ -169,7 +172,7 @@ def checkout_system():
 
             while True:
                 try:
-                    with open(f"E-Commerce_Console_App/Order_History/{user_data['ID']}_Order_History/{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}_order.txt", "a") as order_file:
+                    with open(f"E-Commerce_Console_App/Order_History/{user_data['ID']}_Order_History/{datetime.now().strftime('%d-%m-%Y %H-%M-%S')}_order.txt", "a") as order_file:
                         order_file.write(f"Receipt\n{'-' * 30}\n")
                         for product_name, details in cart_contents.items():
                             order_file.write(
@@ -191,12 +194,13 @@ def checkout_system():
                             order_file.write(f"Change: {change}\n")
                         order_file.write(
                             f"Transaction ID: TXN{random.randint(10000, 99999)}\n")
+                        order_file.write(f"User email: {user_email}\n")
                         order_file.write(
                             f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
                         order_file.write("-" * 30)
                         break
                 except (FileNotFoundError):
-                    with open(f"E-Commerce_Console_App/Order_History/{user_data['ID']}_Order_History/{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}_order.txt", "a") as order_file:
+                    with open(f"E-Commerce_Console_App/Order_History/{user_data['ID']}_Order_History/{datetime.now().strftime('%d-%m-%Y %H-%M-%S')}_order.txt", "a") as order_file:
                         order_file.write("")
                         continue
 
@@ -207,7 +211,8 @@ def checkout_system():
             # Create a dictionary for the order
             payment_method = "Cash" if payment_method == "2" else "Card"
             order_data = {
-                "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "user_id": user_data['ID'],
+                "date": datetime.now().strftime("%Y-%m-%d %H-%M-%S"),
                 "items": items_str,
                 "total": str(discounted_total),
                 "payment_method": payment_method
@@ -223,7 +228,8 @@ def checkout_system():
                 pass  # File doesn't exist yet
 
             with open(order_history_file_name, mode="a", newline="") as file:
-                fieldnames = ["date", "items", "total", "payment_method"]
+                fieldnames = ["user_id", "date",
+                              "items", "total", "payment_method"]
                 writer = csv.DictWriter(file, fieldnames=fieldnames)
 
                 if not file_exists:  # Write header if file is empty/new

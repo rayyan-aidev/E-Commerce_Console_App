@@ -2,6 +2,7 @@ import product_catalog
 import login_system
 import user_profile
 import cart
+import order_history
 import json
 from datetime import datetime, timedelta
 if __name__ == "__main__":
@@ -75,7 +76,7 @@ if __name__ == "__main__":
                 elif command == "2":
                     cart.cart()
                 elif command == "3":
-                    pass
+                    order_history.order_history()
                 elif command == "4":
                     user_profile.user_profile()
                 elif command == "5":
